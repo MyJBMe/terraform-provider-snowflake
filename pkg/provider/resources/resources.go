@@ -22,6 +22,7 @@ const (
 	DatabaseRole                                           resource = "snowflake_database_role"
 	DynamicTable                                           resource = "snowflake_dynamic_table"
 	EmailNotificationIntegration                           resource = "snowflake_email_notification_integration"
+	EventTable                                             resource = "snowflake_event_table"
 	Execute                                                resource = "snowflake_execute"
 	ExternalFunction                                       resource = "snowflake_external_function"
 	ExternalTable                                          resource = "snowflake_external_table"

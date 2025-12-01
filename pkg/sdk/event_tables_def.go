@@ -1,6 +1,37 @@
 package sdk
 
-import g "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen"
+import (
+	"fmt"
+	"strings"
+
+	g "github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk/generator/gen"
+)
+
+var AllEventTableDataMetricScheduleMinutes = []int{5, 15, 30, 60, 720, 1440}
+
+type EventTableDataMetricScheduleStatusOperationOption string
+
+const (
+	EventTableDataMetricScheduleStatusOperationResume  EventTableDataMetricScheduleStatusOperationOption = "RESUME"
+	EventTableDataMetricScheduleStatusOperationSuspend EventTableDataMetricScheduleStatusOperationOption = "SUSPEND"
+)
+
+var AllEventTableDataMetricScheduleStatusOperationOptions = []EventTableDataMetricScheduleStatusOperationOption{
+	EventTableDataMetricScheduleStatusOperationResume,
+	EventTableDataMetricScheduleStatusOperationSuspend,
+}
+
+func ToEventTableDataMetricScheduleStatusOperationOption(s string) (EventTableDataMetricScheduleStatusOperationOption, error) {
+	s = strings.ToUpper(s)
+	switch s {
+	case string(EventTableDataMetricScheduleStatusOperationResume):
+		return EventTableDataMetricScheduleStatusOperationResume, nil
+	case string(EventTableDataMetricScheduleStatusOperationSuspend):
+		return EventTableDataMetricScheduleStatusOperationSuspend, nil
+	default:
+		return "", fmt.Errorf("invalid EventTableDataMetricScheduleStatusOperationOption: %s", s)
+	}
+}
 
 var eventTableSet = g.NewQueryStruct("EventTableSet").
 	OptionalNumberAssignment("DATA_RETENTION_TIME_IN_DAYS", g.ParameterOptions()).

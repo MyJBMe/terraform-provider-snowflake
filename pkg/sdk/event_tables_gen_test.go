@@ -49,9 +49,8 @@ func TestEventTables_Create(t *testing.T) {
 		opts.CopyGrants = Bool(true)
 		opts.Comment = String("test")
 		pn := randomSchemaObjectIdentifier()
-		opts.RowAccessPolicy = &TableRowAccessPolicy{
-			Name: pn,
-			On:   []string{"c1", "c2"},
+		opts.RowAccessPolicy = &EventTableRowAccessPolicy{
+			On: []Column{{Value: "c1"}, {Value: "c2"}},
 		}
 		tn := randomSchemaObjectIdentifier()
 		opts.Tag = []TagAssociation{
@@ -381,7 +380,7 @@ func TestEventTables_Alter(t *testing.T) {
 		opts := defaultOpts()
 		opts.AddRowAccessPolicy = &EventTableAddRowAccessPolicy{
 			RowAccessPolicy: rowAccessPolicyId,
-			On:              []string{"a", "b"},
+			On:              []Column{{Value: "a"}, {Value: "b"}},
 		}
 		assertOptsValidAndSQLEquals(t, opts, "ALTER TABLE IF NOT EXISTS %s ADD ROW ACCESS POLICY %s ON (a, b)", id.FullyQualifiedName(), rowAccessPolicyId.FullyQualifiedName())
 	})
@@ -407,7 +406,7 @@ func TestEventTables_Alter(t *testing.T) {
 			},
 			Add: EventTableAddRowAccessPolicy{
 				RowAccessPolicy: rowAccessPolicy2Id,
-				On:              []string{"a", "b"},
+				On:              []Column{{Value: "a"}, {Value: "b"}},
 			},
 		}
 		assertOptsValidAndSQLEquals(t, opts, "ALTER TABLE IF NOT EXISTS %s DROP ROW ACCESS POLICY %s, ADD ROW ACCESS POLICY %s ON (a, b)", id.FullyQualifiedName(), rowAccessPolicy1Id.FullyQualifiedName(), rowAccessPolicy2Id.FullyQualifiedName())

@@ -54,3 +54,15 @@ func EventTableToSchema(eventTable *sdk.EventTable) map[string]any {
 }
 
 var _ = EventTableToSchema
+
+func EventTableDescriptionToSchema(description []sdk.EventTableDetails) []map[string]any {
+	result := make([]map[string]any, len(description))
+	for i, row := range description {
+		result[i] = map[string]any{
+			"name":    row.Name,
+			"kind":    row.Kind,
+			"comment": row.Comment,
+		}
+	}
+	return result
+}

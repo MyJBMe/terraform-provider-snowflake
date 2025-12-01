@@ -21,7 +21,7 @@ type CreateEventTableRequest struct {
 	DefaultDdlCollation        *string
 	CopyGrants                 *bool
 	Comment                    *string
-	RowAccessPolicy            *TableRowAccessPolicy
+	RowAccessPolicy            *EventTableRowAccessPolicyRequest
 	Tag                        []TagAssociation
 }
 
@@ -48,7 +48,16 @@ type AlterEventTableRequest struct {
 	name                      SchemaObjectIdentifier // required
 	Set                       *EventTableSetRequest
 	Unset                     *EventTableUnsetRequest
+	SetComment                *string
+	UnsetComment              *bool
+	SetChangeTracking         *bool
+	AddDataMetricFunction     *EventTableAddDataMetricFunctionRequest
+	DropDataMetricFunction    *EventTableDropDataMetricFunctionRequest
+	ModifyDataMetricFunction  *EventTableModifyDataMetricFunctionsRequest
+	SetDataMetricSchedule     *EventTableSetDataMetricScheduleRequest
+	UnsetDataMetricSchedule   *EventTableUnsetDataMetricScheduleRequest
 	AddRowAccessPolicy        *EventTableAddRowAccessPolicyRequest
+	RowAccessPolicy           *EventTableRowAccessPolicyRequest
 	DropRowAccessPolicy       *EventTableDropRowAccessPolicyRequest
 	DropAndAddRowAccessPolicy *EventTableDropAndAddRowAccessPolicyRequest
 	DropAllRowAccessPolicies  *bool
@@ -73,9 +82,14 @@ type EventTableUnsetRequest struct {
 	Comment                    *bool
 }
 
+type EventTableRowAccessPolicyRequest struct {
+	RowAccessPolicy SchemaObjectIdentifier // required
+	On              []Column               // required
+}
+
 type EventTableAddRowAccessPolicyRequest struct {
 	RowAccessPolicy SchemaObjectIdentifier // required
-	On              []string               // required
+	On              []Column               // required
 }
 
 type EventTableDropRowAccessPolicyRequest struct {
@@ -101,4 +115,23 @@ type EventTableSearchOptimizationActionRequest struct {
 
 type SearchOptimizationRequest struct {
 	On []string
+}
+
+type EventTableAddDataMetricFunctionRequest struct {
+	DataMetricFunction []EventTableDataMetricFunction // required
+}
+
+type EventTableDropDataMetricFunctionRequest struct {
+	DataMetricFunction []EventTableDataMetricFunction // required
+}
+
+type EventTableModifyDataMetricFunctionsRequest struct {
+	DataMetricFunction []EventTableModifyDataMetricFunction // required
+}
+
+type EventTableSetDataMetricScheduleRequest struct {
+	DataMetricSchedule string // required
+}
+
+type EventTableUnsetDataMetricScheduleRequest struct {
 }

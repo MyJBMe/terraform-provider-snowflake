@@ -55,7 +55,7 @@ func (s *CreateEventTableRequest) WithComment(comment string) *CreateEventTableR
 	return s
 }
 
-func (s *CreateEventTableRequest) WithRowAccessPolicy(rowAccessPolicy TableRowAccessPolicy) *CreateEventTableRequest {
+func (s *CreateEventTableRequest) WithRowAccessPolicy(rowAccessPolicy EventTableRowAccessPolicyRequest) *CreateEventTableRequest {
 	s.RowAccessPolicy = &rowAccessPolicy
 	return s
 }
@@ -121,12 +121,47 @@ func (s *DropEventTableRequest) WithRestrict(restrict bool) *DropEventTableReque
 	return s
 }
 
+func NewEventTableRowAccessPolicyRequest(
+	rowAccessPolicy SchemaObjectIdentifier,
+	on []Column,
+) *EventTableRowAccessPolicyRequest {
+	s := EventTableRowAccessPolicyRequest{}
+	s.RowAccessPolicy = rowAccessPolicy
+	s.On = on
+	return &s
+}
+
 func NewAlterEventTableRequest(
 	name SchemaObjectIdentifier,
 ) *AlterEventTableRequest {
 	s := AlterEventTableRequest{}
 	s.name = name
 	return &s
+}
+
+func (s *AlterEventTableRequest) WithAddDataMetricFunction(addDataMetricFunction EventTableAddDataMetricFunctionRequest) *AlterEventTableRequest {
+	s.AddDataMetricFunction = &addDataMetricFunction
+	return s
+}
+
+func (s *AlterEventTableRequest) WithDropDataMetricFunction(dropDataMetricFunction EventTableDropDataMetricFunctionRequest) *AlterEventTableRequest {
+	s.DropDataMetricFunction = &dropDataMetricFunction
+	return s
+}
+
+func (s *AlterEventTableRequest) WithModifyDataMetricFunction(modifyDataMetricFunction EventTableModifyDataMetricFunctionsRequest) *AlterEventTableRequest {
+	s.ModifyDataMetricFunction = &modifyDataMetricFunction
+	return s
+}
+
+func (s *AlterEventTableRequest) WithSetDataMetricSchedule(setDataMetricSchedule EventTableSetDataMetricScheduleRequest) *AlterEventTableRequest {
+	s.SetDataMetricSchedule = &setDataMetricSchedule
+	return s
+}
+
+func (s *AlterEventTableRequest) WithUnsetDataMetricSchedule(unsetDataMetricSchedule EventTableUnsetDataMetricScheduleRequest) *AlterEventTableRequest {
+	s.UnsetDataMetricSchedule = &unsetDataMetricSchedule
+	return s
 }
 
 func (s *AlterEventTableRequest) WithIfNotExists(ifNotExists bool) *AlterEventTableRequest {
@@ -194,6 +229,16 @@ func NewEventTableSetRequest() *EventTableSetRequest {
 	return &s
 }
 
+func (s *AlterEventTableRequest) WithSetComment(setComment string) *AlterEventTableRequest {
+	s.SetComment = &setComment
+	return s
+}
+
+func (s *AlterEventTableRequest) WithUnsetComment(unsetComment bool) *AlterEventTableRequest {
+	s.UnsetComment = &unsetComment
+	return s
+}
+
 func (s *EventTableSetRequest) WithDataRetentionTimeInDays(dataRetentionTimeInDays int) *EventTableSetRequest {
 	s.DataRetentionTimeInDays = &dataRetentionTimeInDays
 	return s
@@ -206,6 +251,11 @@ func (s *EventTableSetRequest) WithMaxDataExtensionTimeInDays(maxDataExtensionTi
 
 func (s *EventTableSetRequest) WithChangeTracking(changeTracking bool) *EventTableSetRequest {
 	s.ChangeTracking = &changeTracking
+	return s
+}
+
+func (s *AlterEventTableRequest) WithSetChangeTracking(setChangeTracking bool) *AlterEventTableRequest {
+	s.SetChangeTracking = &setChangeTracking
 	return s
 }
 
@@ -241,7 +291,7 @@ func (s *EventTableUnsetRequest) WithComment(comment bool) *EventTableUnsetReque
 
 func NewEventTableAddRowAccessPolicyRequest(
 	rowAccessPolicy SchemaObjectIdentifier,
-	on []string,
+	on []Column,
 ) *EventTableAddRowAccessPolicyRequest {
 	s := EventTableAddRowAccessPolicyRequest{}
 	s.RowAccessPolicy = rowAccessPolicy
@@ -264,6 +314,43 @@ func NewEventTableDropAndAddRowAccessPolicyRequest(
 	s := EventTableDropAndAddRowAccessPolicyRequest{}
 	s.Drop = drop
 	s.Add = add
+	return &s
+}
+
+func NewEventTableAddDataMetricFunctionRequest(
+	dataMetricFunction []EventTableDataMetricFunction,
+) *EventTableAddDataMetricFunctionRequest {
+	s := EventTableAddDataMetricFunctionRequest{}
+	s.DataMetricFunction = dataMetricFunction
+	return &s
+}
+
+func NewEventTableDropDataMetricFunctionRequest(
+	dataMetricFunction []EventTableDataMetricFunction,
+) *EventTableDropDataMetricFunctionRequest {
+	s := EventTableDropDataMetricFunctionRequest{}
+	s.DataMetricFunction = dataMetricFunction
+	return &s
+}
+
+func NewEventTableModifyDataMetricFunctionsRequest(
+	dataMetricFunction []EventTableModifyDataMetricFunction,
+) *EventTableModifyDataMetricFunctionsRequest {
+	s := EventTableModifyDataMetricFunctionsRequest{}
+	s.DataMetricFunction = dataMetricFunction
+	return &s
+}
+
+func NewEventTableSetDataMetricScheduleRequest(
+	dataMetricSchedule string,
+) *EventTableSetDataMetricScheduleRequest {
+	s := EventTableSetDataMetricScheduleRequest{}
+	s.DataMetricSchedule = dataMetricSchedule
+	return &s
+}
+
+func NewEventTableUnsetDataMetricScheduleRequest() *EventTableUnsetDataMetricScheduleRequest {
+	s := EventTableUnsetDataMetricScheduleRequest{}
 	return &s
 }
 

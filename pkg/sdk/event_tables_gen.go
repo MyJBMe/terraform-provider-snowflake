@@ -21,20 +21,20 @@ type EventTables interface {
 
 // CreateEventTableOptions is based on https://docs.snowflake.com/en/sql-reference/sql/create-event-table.
 type CreateEventTableOptions struct {
-	create                     bool                   `ddl:"static" sql:"CREATE"`
-	OrReplace                  *bool                  `ddl:"keyword" sql:"OR REPLACE"`
-	eventTable                 bool                   `ddl:"static" sql:"EVENT TABLE"`
-	IfNotExists                *bool                  `ddl:"keyword" sql:"IF NOT EXISTS"`
-	name                       SchemaObjectIdentifier `ddl:"identifier"`
-	ClusterBy                  []string               `ddl:"keyword,parentheses" sql:"CLUSTER BY"`
-	DataRetentionTimeInDays    *int                   `ddl:"parameter" sql:"DATA_RETENTION_TIME_IN_DAYS"`
-	MaxDataExtensionTimeInDays *int                   `ddl:"parameter" sql:"MAX_DATA_EXTENSION_TIME_IN_DAYS"`
-	ChangeTracking             *bool                  `ddl:"parameter" sql:"CHANGE_TRACKING"`
-	DefaultDdlCollation        *string                `ddl:"parameter,single_quotes" sql:"DEFAULT_DDL_COLLATION"`
-	CopyGrants                 *bool                  `ddl:"keyword" sql:"COPY GRANTS"`
-	Comment                    *string                `ddl:"parameter,single_quotes" sql:"COMMENT"`
-	RowAccessPolicy            *TableRowAccessPolicy  `ddl:"keyword"`
-	Tag                        []TagAssociation       `ddl:"keyword,parentheses" sql:"TAG"`
+	create                     bool                       `ddl:"static" sql:"CREATE"`
+	OrReplace                  *bool                      `ddl:"keyword" sql:"OR REPLACE"`
+	eventTable                 bool                       `ddl:"static" sql:"EVENT TABLE"`
+	IfNotExists                *bool                      `ddl:"keyword" sql:"IF NOT EXISTS"`
+	name                       SchemaObjectIdentifier     `ddl:"identifier"`
+	ClusterBy                  []string                   `ddl:"keyword,parentheses" sql:"CLUSTER BY"`
+	DataRetentionTimeInDays    *int                       `ddl:"parameter" sql:"DATA_RETENTION_TIME_IN_DAYS"`
+	MaxDataExtensionTimeInDays *int                       `ddl:"parameter" sql:"MAX_DATA_EXTENSION_TIME_IN_DAYS"`
+	ChangeTracking             *bool                      `ddl:"parameter" sql:"CHANGE_TRACKING"`
+	DefaultDdlCollation        *string                    `ddl:"parameter,single_quotes" sql:"DEFAULT_DDL_COLLATION"`
+	CopyGrants                 *bool                      `ddl:"keyword" sql:"COPY GRANTS"`
+	Comment                    *string                    `ddl:"parameter,single_quotes" sql:"COMMENT"`
+	RowAccessPolicy            *EventTableRowAccessPolicy `ddl:"keyword"`
+	Tag                        []TagAssociation           `ddl:"keyword,parentheses" sql:"TAG"`
 }
 
 // ShowEventTableOptions is based on https://docs.snowflake.com/en/sql-reference/sql/show-event-tables.
@@ -59,13 +59,14 @@ type eventTableRow struct {
 }
 
 type EventTable struct {
-	CreatedOn     time.Time
-	Name          string
-	DatabaseName  string
-	SchemaName    string
-	Owner         string
-	Comment       string
-	OwnerRoleType string
+	CreatedOn      time.Time
+	Name           string
+	DatabaseName   string
+	SchemaName     string
+	Owner          string
+	Comment        string
+	OwnerRoleType  string
+	ChangeTracking string
 }
 
 func (v *EventTable) ID() SchemaObjectIdentifier {
@@ -137,10 +138,15 @@ type EventTableUnset struct {
 	Comment                    *bool `ddl:"keyword" sql:"COMMENT"`
 }
 
+type EventTableRowAccessPolicy struct {
+	RowAccessPolicy SchemaObjectIdentifier `ddl:"static" sql:"ROW ACCESS POLICY"`
+	On              []Column               `ddl:"keyword,parentheses" sql:"ON"`
+}
+
 type EventTableAddRowAccessPolicy struct {
 	add             bool                   `ddl:"static" sql:"ADD"`
 	RowAccessPolicy SchemaObjectIdentifier `ddl:"identifier" sql:"ROW ACCESS POLICY"`
-	On              []string               `ddl:"keyword,parentheses" sql:"ON"`
+	On              []Column               `ddl:"keyword,parentheses" sql:"ON"`
 }
 
 type EventTableDropRowAccessPolicy struct {
@@ -160,6 +166,41 @@ type EventTableClusteringAction struct {
 	DropClusteringKey *bool     `ddl:"keyword" sql:"DROP CLUSTERING KEY"`
 }
 
+type EventTableDataMetricFunction struct {
+	DataMetricFunction SchemaObjectIdentifier `ddl:"identifier"`
+	On                 []Column               `ddl:"parameter,parentheses,no_equals" sql:"ON"`
+}
+
+type EventTableModifyDataMetricFunction struct {
+	DataMetricFunction                                SchemaObjectIdentifier `ddl:"identifier"`
+	On                                                []Column               `ddl:"parameter,parentheses,no_equals" sql:"ON"`
+	EventTableDataMetricScheduleStatusOperationOption `ddl:"parameter,no_quotes,no_equals"`
+}
+
+type EventTableAddDataMetricFunction struct {
+	add                bool                           `ddl:"static" sql:"ADD"`
+	DataMetricFunction []EventTableDataMetricFunction `ddl:"parameter,no_equals" sql:"DATA METRIC FUNCTION"`
+}
+
+type EventTableDropDataMetricFunction struct {
+	drop               bool                           `ddl:"static" sql:"DROP"`
+	DataMetricFunction []EventTableDataMetricFunction `ddl:"parameter,no_equals" sql:"DATA METRIC FUNCTION"`
+}
+
+type EventTableModifyDataMetricFunctions struct {
+	modify             bool                                 `ddl:"static" sql:"MODIFY"`
+	DataMetricFunction []EventTableModifyDataMetricFunction `ddl:"parameter,no_equals" sql:"DATA METRIC FUNCTION"`
+}
+
+type EventTableSetDataMetricSchedule struct {
+	set                bool   `ddl:"static" sql:"SET"`
+	DataMetricSchedule string `ddl:"parameter,single_quotes" sql:"DATA_METRIC_SCHEDULE"`
+}
+
+type EventTableUnsetDataMetricSchedule struct {
+	unsetDataMetricSchedule bool `ddl:"static" sql:"UNSET DATA_METRIC_SCHEDULE"`
+}
+
 type EventTableSearchOptimizationAction struct {
 	Add  *SearchOptimization `ddl:"keyword" sql:"ADD"`
 	Drop *SearchOptimization `ddl:"keyword" sql:"DROP"`
@@ -168,4 +209,9 @@ type EventTableSearchOptimizationAction struct {
 type SearchOptimization struct {
 	searchOptimization bool     `ddl:"static" sql:"SEARCH OPTIMIZATION"`
 	On                 []string `ddl:"keyword" sql:"ON"`
+}
+
+// added manually
+func (ev *EventTable) IsChangeTracking() bool {
+	return ev.ChangeTracking == "ON"
 }

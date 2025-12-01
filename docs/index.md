@@ -650,6 +650,7 @@ To use them, add the relevant feature name to the `preview_features_enabled` fie
 - [snowflake_compute_pool](./docs/resources/compute_pool)
 - [snowflake_database](./docs/resources/database)
 - [snowflake_database_role](./docs/resources/database_role)
+- [snowflake_event_table](./docs/resources/event_table)
 - [snowflake_execute](./docs/resources/execute)
 - [snowflake_external_oauth_integration](./docs/resources/external_oauth_integration)
 - [snowflake_git_repository](./docs/resources/git_repository)
